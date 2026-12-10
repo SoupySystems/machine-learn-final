@@ -9,8 +9,10 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler, OneHotEncoder, OrdinalEncoder
 
+from src.data.load_data import load_dataset 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
 TARGET = "Churn"
 FEATURE_COLUMNS = [
     "Payment Delay",
@@ -24,15 +26,7 @@ FEATURE_COLUMNS = [
 
 
 def main() -> None:
-    train_df = pd.read_csv(PROJECT_ROOT / "data/processed/train_clean.csv")
-    required_columns = FEATURE_COLUMNS + [TARGET]
-    missing_columns = [column for column in required_columns if column not in train_df]
-    if missing_columns:
-        raise ValueError(f"Training data is missing required columns: {missing_columns}")
-    if train_df[TARGET].isna().any():
-        raise ValueError(f"Training data contains missing values in {TARGET!r}.")
-    if train_df[TARGET].value_counts().min() < 2:
-        raise ValueError("Each target class needs at least two rows for a train/test split.")
+    train_df = load_dataset("data/processed/train_clean.csv")
 
     X = train_df[FEATURE_COLUMNS]
     y = train_df[TARGET]
@@ -45,23 +39,11 @@ def main() -> None:
     )
 
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-    if y_train.value_counts().min() < cv.n_splits:
-        raise ValueError("Each target class needs at least five training rows for 5-fold CV.")
 
     max_k = min(30, len(X_train) - ceil(len(X_train) / cv.n_splits))
-    # binary_cols = ['Gender']
-    # ordinal_cols = ['Contract Length']
-    # satisfaction_order = [['Monthly', 'Quarterly', 'Annual']] # Must be a list of lists
-    # preprocessor = ColumnTransformer(
-    #     transformers=[
-    #         ('bin', OneHotEncoder(drop='if_binary'), binary_cols),
-    #         ('ord', OrdinalEncoder(categories=satisfaction_order), ordinal_cols)
-    #     ],
-    #     remainder='passthrough' # Keeps any existing numerical columns untouched
-    # )
+
     pipeline = Pipeline(
         [
-            # ('preprocessor', preprocessor),
             ("imputer", SimpleImputer(strategy="median")),
             ("scaler", StandardScaler()),
             ("knn", KNeighborsClassifier(algorithm="kd_tree", n_jobs=-1)),
