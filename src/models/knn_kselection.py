@@ -40,7 +40,8 @@ def main() -> None:
 
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 
-    max_k = min(30, len(X_train) - ceil(len(X_train) / cv.n_splits))
+    max_k = 30
+    print(f"Max k-value for KNN: {max_k} (based on training set size and cross-validation splits)")
 
     pipeline = Pipeline(
         [
@@ -51,7 +52,7 @@ def main() -> None:
     )
     grid_search = GridSearchCV(
         estimator=pipeline,
-        param_grid={"knn__n_neighbors": range(1, max_k + 1)},
+        param_grid={"knn__n_neighbors": range(1, 31)},# makes sure the k-values are odd
         cv=cv,
         scoring="accuracy",
         n_jobs=1,

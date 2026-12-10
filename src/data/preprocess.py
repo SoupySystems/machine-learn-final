@@ -4,7 +4,7 @@ from .load_data import load_dataset
 
 
 def clean_dataset(df: pd.DataFrame) -> pd.DataFrame:
-    print("Cleaning dataset...")
+    print("---Cleaning dataset...")
     temp=df.copy()
 
     """Dropping CustomerID column as it is not needed for analysis."""
@@ -13,19 +13,19 @@ def clean_dataset(df: pd.DataFrame) -> pd.DataFrame:
     """Converting date columns to datetime."""
     temp['Last Due Date']=pd.to_datetime(temp['Last Due Date'], errors='coerce', format='%m-%d')
     temp['Last Payment Date']=pd.to_datetime(temp['Last Payment Date'], errors='coerce', format='%m-%d')
+    
+    """Converting datetime to numeric: day of the year."""
+    temp['Last Payment Date'] = temp['Last Payment Date'].dt.day_of_year
+    temp['Last Due Date'] = temp['Last Due Date'].dt.day_of_year
 
     """Converting Support Calls to numeric."""
     temp = temp.replace("none", 0)
     temp['Support Calls'] = pd.to_numeric(temp['Support Calls'], errors='coerce')
 
-    """Calculating the payment delay in days."""
-    #datetime to day of the year
-    temp['Last Payment Date'] = temp['Last Payment Date'].dt.day_of_year
-    temp['Last Due Date'] = temp['Last Due Date'].dt.day_of_year
-    
+    """Recalculating Payment Delay to fill missing values."""
     temp['Payment Delay'] = (temp['Last Payment Date'] - temp['Last Due Date'])
 
-    #target leakage" this is directly related to Churn
+    """Dropping Customer Status because it causes target leakage."""
     temp=temp.drop(columns=["Customer Status"])
 
     return temp

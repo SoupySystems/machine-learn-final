@@ -11,11 +11,12 @@ def evaluate_model(y_val, y_pred, model_name="Model"):
     cm = confusion_matrix(y_val, y_pred)
     tn, fp, fn, tp = cm.ravel()
 
+    #kept throwing warnings so I added this zero division.
     accuracy = accuracy_score(y_val, y_pred)
-    precision = precision_score(y_val, y_pred)
-    recall = recall_score(y_val, y_pred)
+    precision = precision_score(y_val, y_pred, zero_division=0)
+    recall = recall_score(y_val, y_pred, zero_division=0)
     specificity = tn / (tn + fp)
-    f1 = f1_score(y_val, y_pred)
+    f1 = f1_score(y_val, y_pred, zero_division=0)
 
     print(f"\n--- {model_name} ---")
     print("Confusion Matrix:")

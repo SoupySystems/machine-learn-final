@@ -19,7 +19,7 @@ def plot_roc_curve():
 def plot_roc_line(y_true, y_score, label: str):
     auc = roc_auc_score(y_true, y_score)
     fpr, tpr, _ = roc_curve(y_true, y_score)
-    plt.plot(fpr, tpr, label=f"{label} (AUC={auc:.3f}")
+    plt.plot(fpr, tpr, label=f"{label} (AUC={auc:.3f})")
     return auc
 
 
