@@ -10,13 +10,10 @@ def split_data(df: pd.DataFrame):
     """Split dataframe into train/validation/test sets."""
     X = df.drop("Churn", axis=1)
     y = df["Churn"]
-    X_temp, X_test, y_temp, y_test = train_test_split(
+    X_train, X_val, y_train, y_val = train_test_split(
         X, y, test_size=0.2, random_state=123, stratify=y
     )
-    X_train, X_val, y_train, y_val = train_test_split(
-        X_temp, y_temp, test_size=0.25, random_state=123, stratify=y_temp
-    )
-    return X_train, X_val, X_test, y_train, y_val, y_test
+    return X_train, X_val, y_train, y_val
 
 
 def plot_roc_curve(y_true, y_score, label: str) -> float:
@@ -45,16 +42,23 @@ if __name__ == "__main__":
 
 
     data = load_dataset("data/processed/train_clean.csv")
-    X_train, X_val, X_test, y_train, y_val, y_test = split_data(data)
+    X_train, X_val, y_train, y_val = split_data(data)
     print("Train size:", X_train.shape)
-    print("Validation size:", X_val.shape)
-    print("Test size:", X_test.shape)
+    print("Validation/test size:", X_val.shape)
 
     dumb=train_dumb_model(X_train, y_train)
     knn=train_knn_model(X_train, y_train)
     decision_tree=train_decision_tree_model(X_train, y_train)
 
-    dumb_score = dumb.score(X_val, y_val)
+    # dumb_score = dumb.score(X_val, y_val)
+    # knn_score = knn.score(X_val, y_val)
+    # decision_tree_score = decision_tree.score(X_val, y_val)
 
+    dumb_auc = plot_roc_curve(y_val, dumb.predict_proba(X_val)[:, 1], "Dumb Model")
+    knn_auc = plot_roc_curve(y_val, knn.predict_proba(X_val)[:, 1], "KNN Model")
+    decision_tree_auc = plot_roc_curve(y_val, decision_tree.predict_proba(X_val)[:, 1], "Decision Tree Model")
+    print(f"Dumb Model AUC: {dumb_auc:.3f}")
+    print(f"KNN Model AUC: {knn_auc:.3f}")
+    print(f"Decision Tree Model AUC: {decision_tree_auc:.3f}")
 
 

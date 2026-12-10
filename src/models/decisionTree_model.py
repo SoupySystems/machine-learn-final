@@ -1,3 +1,4 @@
+import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder
@@ -35,3 +36,4 @@ def train_decision_tree_model(X_train: pd.DataFrame, y_train: pd.Series) -> Deci
     features = X_train.columns
 
     model.fit(X_train[features], y_train)
+    return model
