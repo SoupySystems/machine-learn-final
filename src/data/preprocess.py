@@ -4,6 +4,7 @@ from .load_data import load_dataset
 
 
 def clean_dataset(df: pd.DataFrame) -> pd.DataFrame:
+    print("Cleaning dataset...")
     temp=df.copy()
 
     """Dropping CustomerID column as it is not needed for analysis."""

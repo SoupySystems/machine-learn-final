@@ -6,35 +6,27 @@ from sklearn.metrics import roc_curve, roc_auc_score
 import matplotlib.pyplot as plt
 
 
-def split_data(df: pd.DataFrame):
-    """Split dataframe into train/validation/test sets."""
-    X = df.drop("Churn", axis=1)
-    y = df["Churn"]
-    X_train, X_val, y_train, y_val = train_test_split(
-        X, y, test_size=0.2, random_state=123, stratify=y
-    )
-    return X_train, X_val, y_train, y_val
-
-
-def plot_roc_curve(y_true, y_score, label: str) -> float:
+def plot_roc_curve():
     """Plot a ROC curve and return the AUC."""
-    fpr, tpr, _ = roc_curve(y_true, y_score)
-    auc = roc_auc_score(y_true, y_score)
     plt.figure()
-    plt.plot(fpr, tpr, label=f"AUC = {auc:.3f}")
+    # plt.plot(fpr, tpr, label=f"AUC = {auc:.3f}")
     plt.plot([0, 1], [0, 1], "--", color="gray")
     plt.xlabel("False Positive Rate")
     plt.ylabel("True Positive Rate")
-    plt.title(f"ROC Curve - {label} (AUC={auc:.3f})")
-    plt.legend()
-    plt.tight_layout()
-    plt.show()
+    plt.title("ROC Curve")
+
+
+def plot_roc_line(y_true, y_score, label: str):
+    auc = roc_auc_score(y_true, y_score)
+    fpr, tpr, _ = roc_curve(y_true, y_score)
+    plt.plot(fpr, tpr, label=f"{label} (AUC={auc:.3f}")
     return auc
+
 
 
 if __name__ == "__main__":
     from src.data.load_data import load_dataset
-    from src.data.preprocess import clean_dataset
+    from src.data.split_data import split_data
 
     from src.models.dumb_model import train_dumb_model
     from src.models.knn_model import train_knn_model
