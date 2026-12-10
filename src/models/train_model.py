@@ -8,8 +8,8 @@ import matplotlib.pyplot as plt
 
 def split_data(df: pd.DataFrame):
     """Split dataframe into train/validation/test sets."""
-    X = df.drop("fraud", axis=1)
-    y = df["fraud"]
+    X = df.drop("Churn", axis=1)
+    y = df["Churn"]
     X_temp, X_test, y_temp, y_test = train_test_split(
         X, y, test_size=0.2, random_state=123, stratify=y
     )
@@ -39,9 +39,22 @@ if __name__ == "__main__":
     from src.data.load_data import load_dataset
     from src.data.preprocess import clean_dataset
 
-    raw = load_dataset("data/raw/card_transdata.csv")
-    clean = clean_dataset(raw)
-    X_train, X_val, X_test, y_train, y_val, y_test = split_data(clean)
+    from src.models.dumb_model import train_dumb_model
+    from src.models.knn_model import train_knn_model
+    from src.models.decisionTree_model import train_decision_tree_model
+
+
+    data = load_dataset("data/processed/train_clean.csv")
+    X_train, X_val, X_test, y_train, y_val, y_test = split_data(data)
     print("Train size:", X_train.shape)
     print("Validation size:", X_val.shape)
     print("Test size:", X_test.shape)
+
+    dumb=train_dumb_model(X_train, y_train)
+    knn=train_knn_model(X_train, y_train)
+    decision_tree=train_decision_tree_model(X_train, y_train)
+
+    dumb_score = dumb.score(X_val, y_val)
+
+
+
